@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EscudoMayor – Prototipo</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#14213d;--muted:#51607a;--brand:#1d4ed8;--brand-ink:#fff;--line:#d5deee;--bad:#b42318;--bad-bg:#fde8e6;--ok:#0b7a3b;--ok-bg:#e3f6ea;--warn-bg:#fff4d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#17233a;--ink:#eef3ff;--muted:#a9b6d0;--brand:#6d9bff;--brand-ink:#0b1220;--line:#2b3a58;--bad:#ff8a7d;--bad-bg:#3b1a18;--ok:#6ee09a;--ok-bg:#12301f;--warn-bg:#3a2f10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#17233a;--ink:#eef3ff;--muted:#a9b6d0;--brand:#6d9bff;--brand-ink:#0b1220;--line:#2b3a58;--bad:#ff8a7d;--bad-bg:#3b1a18;--ok:#6ee09a;--ok-bg:#12301f;--warn-bg:#3a2f10;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:19px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;padding:16px}
+.sim{background:var(--warn-bg);border-radius:10px;padding:8px 12px;font-size:14px;text-align:center;margin-bottom:14px}
+h1{font-size:28px;margin:6px 0}
+h2{font-size:23px;margin:0 0 10px}
+p{margin:8px 0}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.screen{display:none}.screen.on{display:block}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:20px;font-weight:700;background:var(--brand);color:var(--brand-ink);cursor:pointer;margin-top:12px}
+.btn.alt{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.logo{font-size:56px;text-align:center}
+.drop{border:3px dashed var(--brand);border-radius:18px;padding:26px 12px;text-align:center;cursor:pointer;display:block}
+.drop input{display:none}
+#prev{max-width:100%;max-height:260px;border-radius:12px;margin-top:12px;display:none}
+.steps li{padding:8px 0;color:var(--muted);list-style:none}
+.steps li.done{color:var(--ok);font-weight:700}
+.steps{padding:0;margin:0}
+.verdict{border-radius:18px;padding:18px;text-align:center}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict .big{font-size:48px}
+.verdict h2{margin:4px 0}
+ul.signs{padding-left:22px;margin:6px 0}
+.tag{display:inline-block;font-size:14px;background:var(--line);border-radius:8px;padding:2px 8px}
+.h{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.h img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+footer{font-size:13px;color:var(--muted);text-align:center;margin:18px 0 8px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sim">Prototipo de simulación: no analiza mensajes de verdad. Todos los datos son inventados.</div>
+
+<section id="s-inicio" class="screen on">
+  <div class="logo">🛡️</div>
+  <h1 style="text-align:center">EscudoMayor</h1>
+  <p class="muted" style="text-align:center">Le ayudamos a saber si un mensaje es una estafa hecha con inteligencia artificial.</p>
+  <div class="card">
+    <h2>¿Cómo funciona?</h2>
+    <p>1. Tome una captura de pantalla del chat.</p>
+    <p>2. Súbala aquí.</p>
+    <p>3. Reciba una respuesta clara y qué hacer.</p>
+  </div>
+  <button class="btn" onclick="go('s-subir')">Revisar un mensaje</button>
+  <div class="card" id="hist" style="display:none"><h2>Revisiones recientes</h2><p class="muted" style="font-size:15px">Se guardan solo mientras esta pestaña esté abierta. Al cerrarla, se borran.</p><div id="histlist"></div><button class="btn alt" onclick="borrar()">Borrar ahora</button></div>
+</section>
+
+<section id="s-subir" class="screen">
+  <h2>Suba la captura del chat</h2>
+  <label class="drop" for="file">
+    <div style="font-size:44px">📷</div>
+    <strong>Toque aquí para elegir una imagen</strong>
+    <div class="muted">Puede usar cualquier archivo de prueba</div>
+    <div class="muted" style="font-size:15px;margin-top:6px">La imagen se guarda solo de forma temporal y se borra al cerrar la página.</div>
+    <input type="file" id="file" accept="image/*">
+  </label>
+  <img id="prev" alt="Vista previa de la captura">
+  <p id="fname" class="muted"></p>
+  <button class="btn" id="analizar" disabled onclick="analizar()">Revisar mensaje</button>
+  <button class="btn alt" onclick="go('s-inicio')">Volver al inicio</button>
+</section>
+
+<section id="s-espera" class="screen">
+  <div class="logo">🔍</div>
+  <h2 style="text-align:center">Revisando el mensaje…</h2>
+  <div class="card"><ul class="steps" id="steps">
+    <li>Leyendo el texto de la captura</li>
+    <li>Buscando señales de engaño</li>
+    <li>Comparando con estafas conocidas</li>
+  </ul></div>
+</section>
+
+<section id="s-resultado" class="screen">
+  <div id="verdict" class="verdict"></div>
+  <div class="card"><h2>¿Por qué?</h2><ul class="signs" id="signs"></ul></div>
+  <div class="card"><h2>Qué hacer</h2><div id="reco"></div></div>
+  <div class="card" id="ejemplo"></div>
+  <button class="btn" onclick="reiniciar()">Revisar otro mensaje</button>
+  <button class="btn alt" onclick="go('s-inicio')">Ir al inicio</button>
+</section>
+
+<footer>Proyecto escolar · IA aplicada a la ciberseguridad · Resultados simulados al azar</footer>
+</div>
+
+<script>
+var RESULTADOS=[
+{tipo:"bad",icono:"🚨",titulo:"Fraude con IA: falso famoso",
+ resumen:"Parece que alguien usa la imagen o la voz de un famoso creada con IA para pedirle dinero.",
+ senales:["Un famoso no escribe a desconocidos para pedir dinero.","Pide una transferencia urgente “para una causa solidaria”.","Incluye un enlace raro: <span class='tag'>donaciones-marco-valdes.example</span>","La voz del audio suena demasiado perfecta, típica de una voz clonada."],
+ reco:["No envíe dinero ni abra el enlace.","No responda más al chat.","Bloquee y reporte el contacto.","Cuéntele a un familiar de confianza."],
+ ejemplo:"Mensaje ficticio: “Hola, soy Marco Valdés (cantante). Necesito que done $2,000 hoy a mi fundación. Es urgente.”"},
+{tipo:"bad",icono:"🚨",titulo:"Fraude con IA: falso familiar",
+ resumen:"Parece que alguien se hace pasar por un familiar usando una voz o un texto creados con IA.",
+ senales:["Escribe desde un número nuevo y dice “perdí mi celular”.","Pide dinero rápido y que no le avise a nadie más.","Dice ser un primo lejano al que usted casi no conoce.","El audio tiene cortes extraños y no responde preguntas personales."],
+ reco:["No haga ninguna transferencia.","Llame a su familiar al número que ya tenía guardado.","Hágale una pregunta que solo él o ella sepa responder.","Avise a otro familiar antes de hacer nada."],
+ ejemplo:"Mensaje ficticio: “Tía, soy Luis, tu sobrino segundo. Tuve un accidente, deposítame $5,000 y no le digas a nadie.”"},
+{tipo:"ok",icono:"✅",titulo:"Mensaje real de un familiar",
+ resumen:"No encontramos señales de engaño. Este mensaje parece venir de un familiar de verdad.",
+ senales:["Viene de un contacto que usted ya tenía guardado.","No pide dinero ni datos personales.","Menciona recuerdos y detalles que solo la familia conoce.","No incluye enlaces extraños ni pide actuar con prisa."],
+ reco:["Puede responder con tranquilidad.","Si en el futuro le piden dinero, vuelva a revisar.","Ante la duda, llame por teléfono."],
+ ejemplo:"Mensaje ficticio: “Abuela, ya llegué bien a casa. El domingo paso a comer contigo, ¿te llevo pan?”"}
+];
+var baraja=[],ultimo=-1;
+var thumb=null,urlActual=null,CLAVE='escudomayor_recientes';
+function miniatura(u){var im=new Image();im.onload=function(){var k=Math.min(1,140/Math.max(im.width,im.height));var c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);try{thumb=c.toDataURL('image/jpeg',0.6)}catch(e){thumb=null}};im.src=u}
+function leer(){try{return JSON.parse(sessionStorage.getItem(CLAVE)||'[]')}catch(e){return[]}}
+function guardar(r){if(!thumb)return;var l=leer();l.unshift({img:thumb,t:r.titulo});l=l.slice(0,6);try{sessionStorage.setItem(CLAVE,JSON.stringify(l))}catch(e){}}
+function borrar(){try{sessionStorage.removeItem(CLAVE)}catch(e){}pintar()}
+function pintar(){var l=leer(),b=document.getElementById('hist');if(!l.length){b.style.display='none';return}b.style.display='block';document.getElementById('histlist').innerHTML=l.map(function(x){return '<div class="h"><img src="'+x.img+'" alt="Captura revisada"><span>'+x.t+'</span></div>'}).join('')}
+window.addEventListener('pagehide',function(){try{sessionStorage.removeItem(CLAVE)}catch(e){}});
+function go(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});document.getElementById(id).classList.add('on');window.scrollTo(0,0);if(id==='s-inicio')pintar()}
+function siguiente(){
+  if(!baraja.length){baraja=[0,1,2];for(var i=2;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=baraja[i];baraja[i]=baraja[j];baraja[j]=t}
+    if(baraja[baraja.length-1]===ultimo){baraja.unshift(baraja.pop())}}
+  ultimo=baraja.pop();return RESULTADOS[ultimo];
+}
+document.getElementById('file').addEventListener('change',function(e){
+  var f=e.target.files[0];if(!f)return;
+  document.getElementById('fname').textContent='Archivo: '+f.name;
+  var img=document.getElementById('prev');if(urlActual)URL.revokeObjectURL(urlActual);urlActual=URL.createObjectURL(f);img.src=urlActual;img.style.display='block';miniatura(urlActual);
+  document.getElementById('analizar').disabled=false;
+});
+function analizar(){
+  go('s-espera');
+  var items=document.querySelectorAll('#steps li');items.forEach(function(li){li.classList.remove('done')});
+  items.forEach(function(li,i){setTimeout(function(){li.classList.add('done')},500+i*700)});
+  setTimeout(mostrar,500+items.length*700+300);
+}
+function mostrar(){
+  var r=siguiente();guardar(r);
+  var v=document.getElementById('verdict');v.className='verdict '+r.tipo;
+  v.innerHTML='<div class="big">'+r.icono+'</div><h2>'+r.titulo+'</h2><p>'+r.resumen+'</p>';
+  document.getElementById('signs').innerHTML=r.senales.map(function(s){return '<li>'+s+'</li>'}).join('');
+  document.getElementById('reco').innerHTML='<ul class="signs">'+r.reco.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul>';
+  document.getElementById('ejemplo').innerHTML='<span class="tag">Ejemplo ficticio</span><p class="muted">'+r.ejemplo+'</p>';
+  go('s-resultado');
+}
+function reiniciar(){thumb=null;
+  document.getElementById('file').value='';document.getElementById('prev').style.display='none';
+  document.getElementById('fname').textContent='';document.getElementById('analizar').disabled=true;go('s-subir');
+}
+</script>
+</body>
+</html>
