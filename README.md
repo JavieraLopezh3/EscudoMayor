@@ -2,6 +2,8 @@
 
 Prototipo visual de una aplicación que ayuda a las personas a saber si un mensaje podría ser una estafa hecha con inteligencia artificial.
 
+**Demo en línea:** https://javieralopezh3.github.io/EscudoMayor/escudomayor.html
+
 > **Aviso importante:** este proyecto es una **simulación**. El prototipo **no analiza imágenes ni mensajes de verdad**: no usa modelos de IA ni servicios externos. Al subir una captura, elige al azar uno de tres resultados ficticios. Los nombres, mensajes, montos y dominios que aparecen en los ejemplos son inventados.
 
 ## ¿Qué problema busca abordar?
